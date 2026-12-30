@@ -437,3 +437,26 @@ Do not modify the hosted database or deploy changes without explicit approval.
 **Backend:** Supabase  
 **Frontend:** HTML, Tailwind CSS CDN and Vanilla JavaScript  
 **Development approach:** Incremental, security-first implementation
+
+## Backend Architecture Documentation
+
+The proposed backend architecture is documented in:
+
+- `docs/backend-architecture.md`
+- `docs/database-schema.md`
+- `docs/rls-policy-design.md`
+- `docs/api-contracts.md`
+
+AI agents and contributors must read these documents before implementing backend features.
+
+### Implementation Rules
+
+- Preserve the existing standalone HTML and vanilla JavaScript frontend.
+- Use Supabase for backend infrastructure.
+- Do not introduce Next.js or React unless explicitly approved.
+- Do not execute hosted database migrations without explicit approval.
+- Do not modify production RLS policies without explicit approval.
+- Do not deploy Edge Functions without explicit approval.
+- Never expose service-role or secret keys in frontend code.
+- Do not implement subscription billing until the commercial model is approved.
+- Test database permissions before connecting production user workflows.
