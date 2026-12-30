@@ -1,80 +1,109 @@
-# 🎨 ArtWerk
+# ArtWerk
 
-## An Artwork for Every Space — Original Malaysian Art Under RM300
+## An Artwork for Every Space
 
-**Live prototype:** [art-werk.vercel.app](https://art-werk.vercel.app)
+**Live site:** https://art-werk.vercel.app  
+**Repository:** https://github.com/aniethebunny/artwerk
 
-**Seni asli untuk setiap ruang** — original art for every space.
+ArtWerk is an online gallery concept intended to connect Malaysian artists with people looking for original, accessible artwork. The existing interface uses HTML, Tailwind CSS and vanilla JavaScript. The backend uses Supabase.
 
-## About
+## Current implementation status
 
-ArtWerk is a concept online gallery connecting everyday decorators with emerging Malaysian painters. Instead of mass-produced prints, the prototype showcases sample hand-painted studio works in oil, acrylic, and watercolour, with individual artwork prices under RM300.
+The Supabase integration is being developed on the `work/supabase-marketplace-integration` branch. The live Vercel site is not updated until this branch is reviewed, merged and deployed.
 
-- **Original-work concept:** Focused on paintings and watercolor studies rather than mass-produced prints.
-- **Artist-first concept:** The proposed model charges 0% sales commission.
-- **Made for different spaces:** Browse artwork for living rooms, home offices, cafés, and gifts.
+The branch currently includes:
 
-> This is a front-end prototype. Artist, artwork, price, and availability details are sample content, not verified live listings.
+- Supabase Auth sign-up, sign-in and sign-out.
+- Live public catalogue queries for approved, available artworks priced below RM300.
+- Live approved artist directory and published curated collections.
+- Authenticated artist applications stored in PostgreSQL.
+- Artist application status display.
+- Artist artwork submission with private Storage upload and moderation submission.
+- Buyer enquiry form connected to the `submit-enquiry` Edge Function.
+- Administrator review queue for artist applications and artwork.
+- Administrator approval source that copies approved artwork images from the private bucket to the public bucket.
+- Removal of the unused hardcoded demo catalogue data from the active page.
 
-## Features
+## Architecture
 
-- **Live search:** Search sample works by title, artist, or medium.
-- **Artwork filters:** Filter by medium, suggested room, and maximum price; sort by newest or price.
-- **Curated sets:** Explore pre-paired collections:
-  - The Earth & Coast Pop Collection — 2 pieces, RM530
-  - George Town Splash Trio — 3 pieces, RM610
-- **Artist profiles:** View sample profiles representing Selangor, Penang, and Kuala Lumpur.
-- **Artwork details:** See sample artwork descriptions, dimensions, framing status, and price.
-- **Artist application form:** Open a demo application modal.
-- **Light and dark themes:** Theme preference is saved in browser `localStorage`.
+- **Frontend:** HTML, Tailwind CSS CDN, vanilla JavaScript.
+- **Supabase client:** `@supabase/supabase-js` browser CDN.
+- **Authentication:** Supabase Auth.
+- **Database:** PostgreSQL with Row Level Security.
+- **Storage:** `artwork-pending`, `artwork-public`, and `artist-assets`.
+- **Edge Functions:** `submit-enquiry` and `admin-review`.
+- **Hosting:** Vercel.
 
-## How It Works
+The browser uses the Supabase publishable key. Never place a Supabase secret key, service-role key, database password or other privileged credential in frontend files.
 
-The site presents a concept model for connecting artists and buyers directly. The commission and fee terms below are proposed product details and are not implemented or verified as a live service.
+## Marketplace workflow
 
-| Topic | Traditional gallery (concept comparison) | ArtWerk proposal |
-| --- | --- | --- |
-| Sales commission | Often described as a 40–50% cut | 0% commission |
-| Artist fee | Exhibition-related costs may apply | About RM15/month after a 3-month free period |
-| Artwork prices | Varies | Individual sample works are under RM300 |
-| Payment | Depends on the gallery | Direct transfer or QR payment to the artist |
-| Sold artworks | Depends on the gallery | Mark as “Adopted” |
+### Buyers
 
-## Source and Tech
+1. Browse approved and available artwork.
+2. Open an artwork detail view.
+3. Send an enquiry to ArtWerk.
+4. Arrange payment and delivery directly with the artist outside the website.
 
-The prototype is a standalone HTML page in [`index.html`](./index.html), with styling and interactions implemented using:
+ArtWerk does not currently process payments, orders, refunds or shipping.
 
-- HTML, Tailwind CSS via CDN, and vanilla JavaScript
-- Google Fonts: Bungee, Playfair Display, and Inter
-- Font Awesome icons
-- Browser `localStorage` for the theme preference
+### Artists
 
-There is no Next.js or React application, package manager, or build step in this repository.
+1. Create an account and sign in.
+2. Submit an artist application.
+3. Wait for administrator review.
+4. After approval, use the artist dashboard to submit artwork.
+5. Artwork images are uploaded to the private `artwork-pending` bucket.
+6. Artwork records are submitted for moderation.
+7. Approved listings are intended to appear in the public catalogue.
 
-## Run Locally
+### Administrators
 
-You can serve the page with Python:
+Administrators can review pending artist applications and artwork through the review queue. Approval authorization is enforced by Supabase, not by frontend visibility.
+
+The first administrator account must be provisioned through a trusted administrative process. Users cannot grant themselves the administrator role.
+
+## Supabase configuration
+
+The project configuration is in `supabase/config.toml`.
+
+The deployed Edge Function settings are:
+
+| Function | JWT verification |
+| --- | --- |
+| `admin-review` | Enabled |
+| `submit-enquiry` | Disabled at gateway; optional bearer tokens are validated inside the function |
+
+The Edge Function source is maintained under `supabase/functions/`.
+
+The `admin-review` source in this branch includes the private-to-public artwork image promotion step. It is source code only until separately reviewed and deployed to the hosted Supabase project.
+
+## Run locally
+
+From the repository root:
 
 ```bash
-python3 -m http.server 3000
+python -m http.server 3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open http://localhost:3000.
 
-## Prototype Limitations
+The browser integration uses the configured Supabase project URL and publishable key in `js/app.js`. Do not replace the publishable key with a secret or service-role key.
 
-- Artwork and artist information is sample data embedded in `index.html`; images are placeholders.
-- Purchase buttons display demo feedback only. They do not process payments or open real artist payment links.
-- The artist application form displays a confirmation message but does not send or store applications.
-- There is no backend, database, authentication, payment integration, or live inventory.
+## Current limitations and release gates
 
-## Roadmap
+- The database currently has no real artist, artwork or curated collection records. Empty catalogue states are expected until real records are approved and published.
+- Email confirmation and password reset settings must be checked in the Supabase Auth configuration before public launch.
+- The first administrator must be assigned a trusted admin role before moderation can be used.
+- The updated `admin-review` Edge Function source must be reviewed and deployed before artwork image publication can be considered complete.
+- End-to-end tests must be completed for sign-up, sign-in, artist applications, image uploads, moderation, public image access and buyer enquiries.
+- No payment gateway, checkout, order management or shipping integration is implemented.
+- The branch must be reviewed and merged, then deployed through Vercel before the live website uses these changes.
 
-- [x] Interactive gallery prototype with search, filters, and price slider
-- [x] Curated sets, artist directory, and artwork detail modal
-- [x] Light/dark theme toggle and artist application modal
-- [ ] Replace placeholder images with verified studio photography
-- [ ] Connect artist applications and listings to a backend database
-- [ ] Add live DuitNow QR or direct-payment integration
+## Development principles
 
-Follow [@purposiveartwork](https://www.instagram.com/purposiveartwork/) on Instagram.
+- Preserve the existing vanilla JavaScript frontend.
+- Keep privileged credentials server-side.
+- Enforce access through database RLS and trusted Edge Functions.
+- Do not fabricate artists, artworks, sales, users or impact statistics.
+- Do not describe an operation as complete until it has been tested.
