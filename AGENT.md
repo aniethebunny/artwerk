@@ -729,32 +729,47 @@ If project requirements conflict with this document or the backend specification
 
 ## 16. Current Development Priority
 
-**Current milestone: Backend Documentation Reconciliation and Implementation Preparation**
+**Current milestone: Supabase frontend integration and release validation**
 
-The backend architecture documents are:
+The hosted Supabase project has already been provisioned with the identity, artist, artwork, curated collection and enquiry tables, RLS policies, Storage buckets and Edge Functions. Verify the live project before assuming any detail; do not recreate existing infrastructure.
 
-- `docs/backend-architecture.md`
-- `docs/database-schema.md`
-- `docs/rls-policy-design.md`
-- `docs/api-contracts.md`
+The active frontend implementation branch is:
 
-These documents must be read together.
+`work/supabase-marketplace-integration`
 
-The next development objective is to finalize their consistency and prepare the database implementation plan.
+The branch contains:
+- Supabase Auth integration.
+- Live public catalogue, artist directory and curated collection queries.
+- Artist application submission and application status display.
+- Artist artwork upload to private Storage and submission for moderation.
+- Buyer enquiries through the deployed `submit-enquiry` Edge Function.
+- An administrator review queue.
+- Source code for an updated `admin-review` Edge Function that promotes approved images to the public Storage bucket.
+- Supabase project/function configuration and updated project documentation.
 
-The implementation sequence should be:
+### Remaining release gates
 
-1. Finalize schema and relationships.
-2. Finalize RLS policy design.
-3. Review existing Supabase security findings.
-4. Prepare SQL migrations.
-5. Prepare database security tests.
-6. Obtain explicit approval before applying hosted changes.
-7. Integrate Supabase with the existing frontend incrementally.
+1. Review and explicitly approve deployment of the updated `admin-review` Edge Function.
+2. Bootstrap the first administrator through a trusted process after the owner creates an Auth account.
+3. Verify Supabase Auth email confirmation and password reset settings.
+4. Complete end-to-end tests for registration, sign-in, applications, artwork uploads, moderation, public image retrieval and buyer enquiries.
+5. Enforce the under-RM300 artwork price rule at the database level, not only in frontend validation.
+6. Review and merge the development branch.
+7. Deploy the reviewed frontend through Vercel after explicit approval.
 
-Do not rebuild the frontend.
+The live Vercel site remains unchanged until the branch is merged and deployed.
 
-Do not modify hosted infrastructure or deploy application changes without explicit approval.
+### Approval requirements
+
+The following still require explicit approval before execution:
+- Hosted Supabase schema, permission, RLS, Storage and Edge Function changes.
+- Production Auth configuration changes.
+- Vercel deployment and production environment changes.
+- Destructive operations or production data changes.
+
+Local code, documentation, tests and proposed deployment files may be prepared without deployment approval.
+
+Do not interpret a general request to continue development as approval to deploy or modify hosted infrastructure.
 
 ---
 
@@ -766,4 +781,3 @@ Do not modify hosted infrastructure or deploy application changes without explic
 **Hosting:** Vercel  
 **Architecture:** Supabase-backed modular monolith  
 **Development approach:** Incremental, security-first implementation
-
