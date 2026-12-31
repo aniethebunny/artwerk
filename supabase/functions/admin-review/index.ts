@@ -30,6 +30,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return response({ error: "Method not allowed." }, 405, headers);
 
   let publicCopyPath: string | null = null;
+  let serviceClient: ReturnType<typeof createClient> | null = null;
   try {
     const url = Deno.env.get("SUPABASE_URL");
     const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
@@ -73,7 +74,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY");
-    let serviceClient: ReturnType<typeof createClient> | null = null;
 
     // Prepare the public image before approving the database record. If the RPC
     // fails, the copied public object is removed as a compensating action.
@@ -88,28 +88,38 @@ Deno.serve(async (req: Request) => {
 
       const { data: artwork, error: artworkError } = await serviceClient
         .from("artworks")
-        .select("id,artist_id,image_path")
+        .select("id,artist_id,image_path,approval_status")
         .eq("id", id)
         .maybeSingle();
 
       if (artworkError) throw artworkError;
       if (!artwork) return response({ error: "Artwork not found." }, 404, headers);
+      const artworkRecord = artwork as {
+        id: string;
+        artist_id: string;
+        image_path: string | null;
+        approval_status: string;
+      };
+      if (artworkRecord.approval_status !== "pending") {
+        return response({ error: "Only pending artwork can be approved." }, 409, headers);
+      }
 
-      if (artwork.image_path) {
+      if (artworkRecord.image_path) {
         const { data: artist, error: artistError } = await serviceClient
           .from("artists")
           .select("user_id")
-          .eq("id", artwork.artist_id)
+          .eq("id", artworkRecord.artist_id)
           .maybeSingle();
 
         if (artistError) throw artistError;
-        if (!artist || !artwork.image_path.startsWith(artist.user_id + "/")) {
+        const artistRecord = artist as { user_id: string } | null;
+        if (!artistRecord || !artworkRecord.image_path.startsWith(artistRecord.user_id + "/")) {
           return response({ error: "Artwork image path does not match its artist owner." }, 422, headers);
         }
 
         const { data: image, error: downloadError } = await serviceClient.storage
           .from("artwork-pending")
-          .download(artwork.image_path);
+          .download(artworkRecord.image_path);
 
         if (downloadError || !image) {
           return response({ error: "The private artwork image is missing. The artwork was not approved." }, 422, headers);
@@ -117,14 +127,14 @@ Deno.serve(async (req: Request) => {
 
         const { error: uploadError } = await serviceClient.storage
           .from("artwork-public")
-          .upload(artwork.image_path, image, {
+          .upload(artworkRecord.image_path, image, {
             contentType: image.type || "application/octet-stream",
             cacheControl: "3600",
             upsert: true,
           });
 
         if (uploadError) throw uploadError;
-        publicCopyPath = artwork.image_path;
+        publicCopyPath = artworkRecord.image_path;
       }
     }
 
@@ -138,11 +148,13 @@ Deno.serve(async (req: Request) => {
           p_decision: decision,
         });
 
-    if (rpc.error) {
+    if (rpc.error || (type === "artwork" && rpc.data !== true)) {
       if (publicCopyPath && serviceClient) {
         const cleanup = await serviceClient.storage.from("artwork-public").remove([publicCopyPath]);
         if (cleanup.error) console.error("Could not roll back public artwork image:", cleanup.error);
+        publicCopyPath = null;
       }
+      if (!rpc.error) return response({ error: "Artwork was not pending or could not be reviewed." }, 409, headers);
       const status = rpc.error.code === "42501" ? 403 : rpc.error.code === "P0002" ? 404 : 400;
       return response({ error: status === 403 ? "Administrator access required." : rpc.error.message }, status, headers);
     }
@@ -154,6 +166,10 @@ Deno.serve(async (req: Request) => {
 
     return response({ data: rpc.data }, 200, headers);
   } catch (error) {
+    if (publicCopyPath && serviceClient) {
+      const cleanup = await serviceClient.storage.from("artwork-public").remove([publicCopyPath]);
+      if (cleanup.error) console.error("Could not roll back public artwork image after review failure:", cleanup.error);
+    }
     console.error("admin-review failed:", error);
     return response({ error: "Unable to process this review." }, 500, headers);
   }
