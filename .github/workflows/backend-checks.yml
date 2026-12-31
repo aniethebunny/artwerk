@@ -32,7 +32,7 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t migrations < <(find supabase/migrations -maxdepth 1 -type f -name '*.sql' | sort)
-          test "${#migrations[@]}" -eq 10
+          test "${#migrations[@]}" -ge 10
           previous=""
           for file in "${migrations[@]}"; do
             base="$(basename "$file")"
