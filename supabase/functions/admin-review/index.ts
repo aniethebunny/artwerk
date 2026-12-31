@@ -94,25 +94,32 @@ Deno.serve(async (req: Request) => {
 
       if (artworkError) throw artworkError;
       if (!artwork) return response({ error: "Artwork not found." }, 404, headers);
-      if (artwork.approval_status !== "pending") {
+      const artworkRecord = artwork as {
+        id: string;
+        artist_id: string;
+        image_path: string | null;
+        approval_status: string;
+      };
+      if (artworkRecord.approval_status !== "pending") {
         return response({ error: "Only pending artwork can be approved." }, 409, headers);
       }
 
-      if (artwork.image_path) {
+      if (artworkRecord.image_path) {
         const { data: artist, error: artistError } = await serviceClient
           .from("artists")
           .select("user_id")
-          .eq("id", artwork.artist_id)
+          .eq("id", artworkRecord.artist_id)
           .maybeSingle();
 
         if (artistError) throw artistError;
-        if (!artist || !artwork.image_path.startsWith(artist.user_id + "/")) {
+        const artistRecord = artist as { user_id: string } | null;
+        if (!artistRecord || !artworkRecord.image_path.startsWith(artistRecord.user_id + "/")) {
           return response({ error: "Artwork image path does not match its artist owner." }, 422, headers);
         }
 
         const { data: image, error: downloadError } = await serviceClient.storage
           .from("artwork-pending")
-          .download(artwork.image_path);
+          .download(artworkRecord.image_path);
 
         if (downloadError || !image) {
           return response({ error: "The private artwork image is missing. The artwork was not approved." }, 422, headers);
@@ -120,14 +127,14 @@ Deno.serve(async (req: Request) => {
 
         const { error: uploadError } = await serviceClient.storage
           .from("artwork-public")
-          .upload(artwork.image_path, image, {
+          .upload(artworkRecord.image_path, image, {
             contentType: image.type || "application/octet-stream",
             cacheControl: "3600",
             upsert: true,
           });
 
         if (uploadError) throw uploadError;
-        publicCopyPath = artwork.image_path;
+        publicCopyPath = artworkRecord.image_path;
       }
     }
 
