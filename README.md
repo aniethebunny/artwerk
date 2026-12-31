@@ -9,6 +9,8 @@ ArtWerk is an online gallery concept intended to connect Malaysian artists with 
 
 ## Current implementation status
 
+The backend hardening work is maintained on `fix/backend-hardening-and-migrations` for review. The branch restores all nine migrations recorded in the hosted migration ledger and adds a tenth migration for default-privilege hardening. The historical migration files were reconstructed from the recorded SQL statements; they have not been reapplied to production.
+
 The Supabase integration is being developed on the `work/supabase-marketplace-integration` branch. The live Vercel site is not updated until this branch is reviewed, merged and deployed.
 
 The branch currently includes:
@@ -89,6 +91,10 @@ python -m http.server 3000
 Open http://localhost:3000.
 
 The browser integration uses the configured Supabase project URL and publishable key in `js/app.js`. Do not replace the publishable key with a secret or service-role key.
+
+## Automated checks
+
+GitHub Actions validates the frontend JavaScript syntax, migration file naming and ordering, and TypeScript types for both Edge Functions. These checks do not replace a clean local Supabase database replay or end-to-end tests with real user roles.
 
 ## Current limitations and release gates
 
