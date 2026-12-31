@@ -88,12 +88,15 @@ Deno.serve(async (req: Request) => {
 
       const { data: artwork, error: artworkError } = await serviceClient
         .from("artworks")
-        .select("id,artist_id,image_path")
+        .select("id,artist_id,image_path,approval_status")
         .eq("id", id)
         .maybeSingle();
 
       if (artworkError) throw artworkError;
       if (!artwork) return response({ error: "Artwork not found." }, 404, headers);
+      if (artwork.approval_status !== "pending") {
+        return response({ error: "Only pending artwork can be approved." }, 409, headers);
+      }
 
       if (artwork.image_path) {
         const { data: artist, error: artistError } = await serviceClient
@@ -138,11 +141,13 @@ Deno.serve(async (req: Request) => {
           p_decision: decision,
         });
 
-    if (rpc.error) {
+    if (rpc.error || (type === "artwork" && rpc.data !== true)) {
       if (publicCopyPath && serviceClient) {
         const cleanup = await serviceClient.storage.from("artwork-public").remove([publicCopyPath]);
         if (cleanup.error) console.error("Could not roll back public artwork image:", cleanup.error);
+        publicCopyPath = null;
       }
+      if (!rpc.error) return response({ error: "Artwork was not pending or could not be reviewed." }, 409, headers);
       const status = rpc.error.code === "42501" ? 403 : rpc.error.code === "P0002" ? 404 : 400;
       return response({ error: status === 403 ? "Administrator access required." : rpc.error.message }, status, headers);
     }
@@ -154,6 +159,10 @@ Deno.serve(async (req: Request) => {
 
     return response({ data: rpc.data }, 200, headers);
   } catch (error) {
+    if (publicCopyPath && serviceClient) {
+      const cleanup = await serviceClient.storage.from("artwork-public").remove([publicCopyPath]);
+      if (cleanup.error) console.error("Could not roll back public artwork image after review failure:", cleanup.error);
+    }
     console.error("admin-review failed:", error);
     return response({ error: "Unable to process this review." }, 500, headers);
   }
