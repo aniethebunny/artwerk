@@ -30,6 +30,7 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return response({ error: "Method not allowed." }, 405, headers);
 
   let publicCopyPath: string | null = null;
+  let serviceClient: ReturnType<typeof createClient> | null = null;
   try {
     const url = Deno.env.get("SUPABASE_URL");
     const publishableKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
@@ -73,7 +74,6 @@ Deno.serve(async (req: Request) => {
     }
 
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY");
-    let serviceClient: ReturnType<typeof createClient> | null = null;
 
     // Prepare the public image before approving the database record. If the RPC
     // fails, the copied public object is removed as a compensating action.
