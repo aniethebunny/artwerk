@@ -1,0 +1,9 @@
+{
+  "name": "artwerk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ArtWerk standalone artwork marketplace prototype",
+  "scripts": {
+    "start": "python -m http.server 3000"
+  }
+}

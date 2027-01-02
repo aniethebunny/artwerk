@@ -49,7 +49,7 @@ The prototype is a standalone HTML page in [`index.html`](./index.html), with st
 - Font Awesome icons
 - Browser `localStorage` for the theme preference
 
-There is no Next.js or React application, package manager, or build step in this repository.
+There is no Next.js or React application or frontend build step. The `package.json` only provides a convenience script for serving the static page with Python; it does not add JavaScript dependencies.
 
 ## Run Locally
 
