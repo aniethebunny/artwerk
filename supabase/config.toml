@@ -1,0 +1,7 @@
+project_id = "rxwpxlcfmkciobirbuec"
+
+[functions.admin-review]
+verify_jwt = true
+
+[functions.submit-enquiry]
+verify_jwt = false

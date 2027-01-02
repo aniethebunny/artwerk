@@ -235,18 +235,18 @@
                                 <div class="absolute -inset-3 bg-popart-yellow rounded-3xl border-2 border-earth-900 shadow-[6px_6px_0px_#2c2520] rotate-2"></div>
                                 <div class="relative bg-white dark:bg-darkbase-50 p-5 rounded-2xl border-2 border-earth-900 dark:border-popart-yellow shadow-[4px_4px_0px_#2c2520]">
                                     <div class="relative overflow-hidden rounded-xl border-2 border-earth-900 mb-4">
-                                        <img src="https://placehold.co/600x700/00E5FF/2c2520?text=Pop-Art+Watercolor+Study" alt="Featured Artwork" class="w-full h-72 sm:h-96 object-cover">
+                                        <div class="w-full h-72 sm:h-96 bg-earth-100 dark:bg-darkbase-900 flex items-center justify-center text-earth-600 dark:text-earth-300 font-bold">Approved artwork appears here</div>
                                         <div class="absolute top-3 left-3 bg-popart-pink text-white text-xs font-bold px-3 py-1 rounded-full border-2 border-earth-900">POP STUDY</div>
                                     </div>
                                     <div class="flex justify-between items-start">
                                         <div>
-                                            <span class="text-xs font-bold text-popart-cyan uppercase tracking-wider">Watercolor & Ink Splash</span>
-                                            <h3 class="font-serif text-lg font-bold text-earth-900 dark:text-white">Neon Morning in KL</h3>
-                                            <p class="text-xs text-earth-600 dark:text-earth-400 mt-0.5">By Aina Sofia</p>
+                                            <span class="text-xs font-bold text-popart-cyan uppercase tracking-wider">Live artwork catalogue</span>
+                                            <h3 class="font-serif text-lg font-bold text-earth-900 dark:text-white">Browse approved works</h3>
+                                            <p class="text-xs text-earth-600 dark:text-earth-400 mt-0.5">Verified artist listings only</p>
                                         </div>
                                         <div class="text-right">
-                                            <span class="text-[10px] text-earth-500 block uppercase font-bold">Price</span>
-                                            <span class="text-lg font-black text-popart-pink bg-popart-yellow px-2 py-0.5 rounded border border-earth-900">RM 240</span>
+                                            <span class="text-[10px] text-earth-500 block uppercase font-bold">Catalogue</span>
+                                            <span class="text-lg font-black text-popart-pink bg-popart-yellow px-2 py-0.5 rounded border border-earth-900">Live</span>
                                         </div>
                                     </div>
                                 </div>
@@ -521,20 +521,20 @@
                 <!-- Impact Stats -->
                 <div class="bg-earth-900 text-white rounded-3xl p-10 grid grid-cols-2 md:grid-cols-4 gap-8 text-center border-2 border-earth-900 dark:border-popart-yellow shadow-[6px_6px_0px_#FF007F]">
                     <div>
-                        <span class="block font-pop text-3xl sm:text-4xl font-black text-popart-yellow mb-1">24+</span>
-                        <span class="text-xs text-earth-200 uppercase font-bold tracking-wider">Founding Artists</span>
+                        <span id="metric-approved-artists" class="block font-pop text-3xl sm:text-4xl font-black text-popart-yellow mb-1">0</span>
+                        <span class="text-xs text-earth-200 uppercase font-bold tracking-wider">Approved Artists</span>
                     </div>
                     <div>
-                        <span class="block font-pop text-3xl sm:text-4xl font-black text-popart-pink mb-1">100%</span>
-                        <span class="text-xs text-earth-200 uppercase font-bold tracking-wider">Sales to Creators</span>
+                        <span class="block font-pop text-3xl sm:text-4xl font-black text-popart-pink mb-1">0%</span>
+                        <span class="text-xs text-earth-200 uppercase font-bold tracking-wider">Proposed ArtWerk Commission</span>
                     </div>
                     <div>
-                        <span class="block font-pop text-3xl sm:text-4xl font-black text-popart-cyan mb-1">&lt; RM300</span>
-                        <span class="text-xs text-earth-200 uppercase font-bold tracking-wider">Price Ceiling</span>
+                        <span class="block font-pop text-3xl sm:text-4xl font-black text-popart-cyan mb-1">MYR</span>
+                        <span class="text-xs text-earth-200 uppercase font-bold tracking-wider">Marketplace Currency</span>
                     </div>
                     <div>
-                        <span class="block font-pop text-3xl sm:text-4xl font-black text-popart-orange mb-1">120+</span>
-                        <span class="text-xs text-earth-200 uppercase font-bold tracking-wider">Studies Adopted</span>
+                        <span id="metric-approved-works" class="block font-pop text-3xl sm:text-4xl font-black text-popart-orange mb-1">0</span>
+                        <span class="text-xs text-earth-200 uppercase font-bold tracking-wider">Available Works</span>
                     </div>
                 </div>
             </div>
@@ -554,6 +554,8 @@
                     </button>
                 </div>
             </div>
+
+            <section id="artist-dashboard" aria-live="polite"></section>
 
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
                 <h2 class="font-pop text-2xl sm:text-3xl font-black text-earth-900 dark:text-white text-center">HOW IT WORKS FOR SELLERS</h2>
@@ -668,154 +670,7 @@
 
     <!-- JavaScript Application Logic -->
     <script>
-        // Mock Database: Artworks
-        const artworks = [
-            {
-                id: 1,
-                title: "Morning Mist in Janda Baik",
-                artist: "Aina Sofia",
-                artistId: 101,
-                medium: "Acrylic",
-                room: "Landscape",
-                price: 240,
-                size: "30 x 40 cm",
-                year: 2026,
-                framed: "Unframed on Stretched Canvas",
-                image: "https://placehold.co/600x700/00E5FF/2c2520?text=Morning+Mist+Janda+Baik",
-                description: "A calming morning study capturing ethereal mist rolling over Janda Baik hills with vibrant watercolor undertones.",
-                status: "Available"
-            },
-            {
-                id: 2,
-                title: "Kampong Sunlight Study No. 4",
-                artist: "Ravi Chandran",
-                artistId: 102,
-                medium: "Oil",
-                room: "Living Room",
-                price: 280,
-                size: "40 x 50 cm",
-                year: 2026,
-                framed: "Unframed Stretched Canvas",
-                image: "https://placehold.co/600x700/FFE600/2c2520?text=Kampong+Sunlight",
-                description: "Studying the interplay of harsh tropical afternoon light on rustic wooden panels with rich impasto textures.",
-                status: "Available"
-            },
-            {
-                id: 3,
-                title: "Penang Heritage Alleyway",
-                artist: "Mei Ling",
-                artistId: 103,
-                medium: "Watercolour",
-                room: "Office",
-                price: 180,
-                size: "28 x 38 cm (Arches Paper)",
-                year: 2025,
-                framed: "Mounted with Mat Board",
-                image: "https://placehold.co/600x700/FF007F/ffffff?text=Penang+Alleyway+Splash",
-                description: "A transparent watercolour wash study depicting weathered heritage shophouse shutters in George Town with lively ink splashes.",
-                status: "Available"
-            },
-            {
-                id: 4,
-                title: "Abstract Rhythm in Ochre",
-                artist: "Aina Sofia",
-                artistId: 101,
-                medium: "Acrylic",
-                room: "Cafe",
-                price: 260,
-                size: "50 x 50 cm",
-                year: 2026,
-                framed: "Unframed Canvas",
-                image: "https://placehold.co/600x700/8A2BE2/ffffff?text=Abstract+Ochre",
-                description: "Textural exploration of earth tones inspired by Malaysian pottery and pop batik motifs.",
-                status: "Available"
-            },
-            {
-                id: 5,
-                title: "Batu Ferringhi Evening Waves",
-                artist: "Ravi Chandran",
-                artistId: 102,
-                medium: "Oil",
-                room: "Living Room",
-                price: 290,
-                size: "35 x 45 cm",
-                year: 2026,
-                framed: "Unframed Canvas",
-                image: "https://placehold.co/600x700/FF5F00/ffffff?text=Ferringhi+Waves",
-                description: "Fast plein-air palette knife study focusing on twilight foam patterns against darkening sands.",
-                status: "Available"
-            },
-            {
-                id: 6,
-                title: "Botanical Study: Monstera Leaf",
-                artist: "Mei Ling",
-                artistId: 103,
-                medium: "Watercolour",
-                room: "Gift",
-                price: 150,
-                size: "25 x 35 cm",
-                year: 2026,
-                framed: "Unframed on Paper",
-                image: "https://placehold.co/600x700/00E5FF/2c2520?text=Monstera+Splash",
-                description: "Detailed botanical watercolor study capturing translucent light filtering through tropical foliage with wet-on-wet splash effects.",
-                status: "Adopted"
-            }
-        ];
-
-        // Mock Database: Curated Sets
-        const curatedSets = [
-            {
-                id: 1,
-                title: "The Earth & Coast Pop Collection",
-                theme: "Warm Living Room Set (2 Pieces)",
-                price: 530,
-                savings: "Bundle Price",
-                image: "https://placehold.co/700x500/FF007F/ffffff?text=Earth+and+Coast+Pop+Set",
-                description: "Harmoniously paired studies ('Kampong Sunlight' & 'Ferringhi Evening Waves') selected to create an instant focal wall above a 2-seater sofa.",
-                pieces: ["Kampong Sunlight Study No. 4", "Batu Ferringhi Evening Waves"]
-            },
-            {
-                id: 2,
-                title: "George Town Splash Trio",
-                theme: "Cafe & Office Harmony (3 Pieces)",
-                price: 610,
-                savings: "Triple Set Bundle",
-                image: "https://placehold.co/700x500/FFE600/2c2520?text=George+Town+Splash+Trio",
-                description: "Three complementary watercolour splash and acrylic studies capturing Malaysian architecture and tropical greenery.",
-                pieces: ["Morning Mist in Janda Baik", "Penang Heritage Alleyway", "Botanical Study: Monstera Leaf"]
-            }
-        ];
-
-        // Mock Database: Artists
-        const artists = [
-            {
-                id: 101,
-                name: "Aina Sofia",
-                role: "Fine Art Graduate (UiTM Shah Alam)",
-                bio: "Focuses on atmospheric landscapes and textural acrylics. Uses the mall to fund material costs for her graduation thesis series.",
-                location: "Selangor",
-                activeWorks: 3,
-                image: "https://placehold.co/300x300/00E5FF/2c2520?text=Aina+Sofia"
-            },
-            {
-                id: 102,
-                name: "Ravi Chandran",
-                role: "Self-Taught Plein-Air Painter",
-                bio: "Passionate oil painter capturing daily Malaysian street scenes and coastal moods. Dedicated to making real art affordable.",
-                location: "Penang",
-                activeWorks: 2,
-                image: "https://placehold.co/300x300/FFE600/2c2520?text=Ravi+Chandran"
-            },
-            {
-                id: 103,
-                name: "Mei Ling",
-                role: "Watercolour Splash Illustrator",
-                bio: "Specializes in delicate botanical and heritage watercolor splashes. Believes every home deserves genuine handmade paper art.",
-                location: "Kuala Lumpur",
-                activeWorks: 1,
-                image: "https://placehold.co/300x300/FF007F/ffffff?text=Mei+Ling"
-            }
-        ];
+        // Live marketplace data is loaded by /js/app.js from Supabase.
 
         // Dark Mode Toggle
         function toggleDarkMode() {
@@ -1099,5 +954,7 @@
             renderArtistsDirectory();
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/js/app.js"></script>
 </body>
 </html>
