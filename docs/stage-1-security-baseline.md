@@ -42,7 +42,7 @@ After applying the migration, read-only checks confirmed:
 - These defaults do not retroactively change grants on existing objects.
 - Enabling RLS does not create policies. Each application table still requires explicit policies and privilege review in the identity/authorization stage.
 - Supabase-managed default ACLs owned by platform roles were observed during inspection and were not modified.
-- `supabase/config.jsonc` was not changed. Its `project_id` is a local CLI project identifier, not necessarily the hosted project reference. The empty `db.migrations.schema_paths` setting is not changed as part of this baseline; the repository retains its declarative schema export separately from migration history.
+- `supabase/config.jsonc` retains a local CLI project identifier that is not necessarily the hosted project reference. Local service ports were changed to avoid conflicts; these settings do not change the hosted project. The empty `db.migrations.schema_paths` setting is not changed as part of this baseline; the repository retains its declarative schema export separately from migration history.
 - No application tables, Storage buckets, Edge Functions, user accounts, or Realtime publication settings were created or changed.
 
 ## Stage 1 completion criteria

@@ -49,6 +49,7 @@ The browser uses the Supabase publishable key. Never place a Supabase secret key
 
 ArtWerk does not currently process payments, orders, refunds or shipping.
 
+There is no Next.js or React application or frontend build step. The `package.json` only provides a convenience script for serving the static page with Python; it does not add JavaScript dependencies.
 ### Artists
 
 1. Create an account and sign in.
